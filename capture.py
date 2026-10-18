@@ -5,12 +5,16 @@ from numpy import vstack, hstack, shape, zeros
 from tkinter import Tk, filedialog
 
 
-def update_windows(frame1, frame2, y_barre, x_max, ration_reduction = 3):
+def update_windows(frame1, frame2, y_barre, x_max, octave_offset, octave_width, octave_lines_active, ration_reduction = 3):
 
     # ration_reduction = 1
 
     display1 = copy.deepcopy(frame1)
-    cv2.line(display1, (0, y_barre), (x_max, y_barre), (0, 0, 255), 5)
+    cv2.line(display1, (0, y_barre), (x_max, y_barre), (0, 0, 255), 5) # trimming line
+    if octave_lines_active:
+        for i in range(10): # 'grid' lines
+            cv2.line(display1, (octave_width*i+octave_offset, 0), (octave_width*i+octave_offset, int(display1.shape[0]/ration_reduction)), (255, 255, 255), 1)
+            cv2.line(display1, (int(octave_width*(i+3/7)+octave_offset), 0), (int(octave_width*(i+3/7)+octave_offset), int(display1.shape[0]/ration_reduction)), (255, 255, 255), 1) 
     display1 = cv2.resize(display1, (int(display1.shape[1]/ration_reduction), int(display1.shape[0]/ration_reduction)))
     display2 = copy.deepcopy(frame2)
     display2 = cv2.resize(display2, (int(display2.shape[1]/ration_reduction), int(display2.shape[0]/ration_reduction)))
@@ -48,13 +52,17 @@ def select_interval(cap, total_frames):
     i1 = 100 if total_frames > 100 else min(total_frames-1, i0+1)
     y_barre = int(first.shape[0]*4/5)
     reduction = 3
+    # Octave lines
+    octave_offset = 20
+    octave_width = 100
+    octave_lines_active = True
 
     # Afficher initialement
     f0 = read_frame_at(cap, i0)
     f1 = read_frame_at(cap, i1)
     if f0 is None : f0 = first
     if f1 is None : f1 = first
-    update_windows(f0, f1, y_barre, x_max, ration_reduction=reduction)
+    update_windows(f0, f1, y_barre, x_max, octave_offset, octave_width, octave_lines_active, ration_reduction=reduction)
 
     cancel = False
     while True :
@@ -111,6 +119,21 @@ def select_interval(cap, total_frames):
         elif key == ord('h'):
             reduction += 1
             print(f"reduction = {reduction}")
+        elif key == ord('u'):
+            octave_offset -= 1
+            print(f"octave_offset = {octave_offset}")
+        elif key == ord('i'):
+            octave_offset += 1
+            print(f"octave_offset = {octave_offset}")
+        elif key == ord('j'):
+            octave_width -= 1
+            print(f"octave_width = {octave_width}")
+        elif key == ord('k'):
+            octave_width += 1
+            print(f"octave_width = {octave_width}")
+        elif key == ord('o'):
+            octave_lines_active = not octave_lines_active
+            print(f"is octave_lines_active : {octave_lines_active}")
         elif key == ord('x'): # Validation
             print("Validation de l'intervalle.")
             break
@@ -121,12 +144,12 @@ def select_interval(cap, total_frames):
         # Mettre à jour l'affichage à partir des index actuels
         f0 = read_frame_at(cap, i0)
         f1 = read_frame_at(cap, i1)
-        update_windows(f0, f1, y_barre, x_max, ration_reduction=reduction)
+        update_windows(f0, f1, y_barre, x_max, octave_offset, octave_width, octave_lines_active, ration_reduction=reduction)
 
     cv2.destroyAllWindows()
 
-    if cancel : return None, None, None
-    return i0, i1, y_barre
+    if cancel : return None, None, None, None, None, None
+    return i0, i1, y_barre, octave_offset, octave_width, octave_lines_active
 
 
 def trim_frames(cap, i0, i1, total_frames, y_barre) :
@@ -150,6 +173,16 @@ def trim_frames(cap, i0, i1, total_frames, y_barre) :
     print("Images rognées !")
 
     return trimmed_frames
+
+
+def add_octaves_lines(frames_list, octave_offset, octave_width):
+
+    for frame in frames_list:
+        for i in range(10): # 'grid' lines
+            cv2.line(frame, (octave_width*i+octave_offset, 0), (octave_width*i+octave_offset, int(frame.shape[0])), (255, 255, 255), 1)
+            cv2.line(frame, (int(octave_width*(i+3/7)+octave_offset), 0), (int(octave_width*(i+3/7)+octave_offset), int(frame.shape[0])), (255, 255, 255), 1)
+
+    return frames_list
 
 
 def frames_layout(frames, nb_frame_verticaly, nb_frame_horizontaly=0):
@@ -249,11 +282,14 @@ if __name__ == "__main__":
             # Récupérer le nombre total de frames
             total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
 
-            i0, i1, y_barre = select_interval(cap, total_frames)
+            i0, i1, y_barre, octave_offset, octave_width, octave_lines_active = select_interval(cap, total_frames)
 
             if i0 != None : 
 
                 trimmed_frames = trim_frames(cap, i0, i1, total_frames, y_barre)
+
+                if octave_lines_active :
+                    trimmed_frames = add_octaves_lines(trimmed_frames, octave_offset, octave_width)
 
                 pages = frames_layout(trimmed_frames, 3, 2)
 

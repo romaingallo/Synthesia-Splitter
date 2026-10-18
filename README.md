@@ -47,6 +47,11 @@ i0 and i1 define the sampling interval: step = i1 - i0.
 - y - decrease preview reduction (zoom in)
 - h - increase preview reduction (zoom out)
 - x - validate selection and start processing
+- u - offset the octave lines to the left
+- i - offset the octave lines to the right
+- j - decrease the octave lines width
+- k - increase the octave lines width
+- o - Enable or disable the octave lines.
 
 Notes:
 - Keys can be changed in the script
