@@ -13,8 +13,8 @@ def update_windows(frame1, frame2, y_barre, x_max, octave_offset, octave_width, 
     cv2.line(display1, (0, y_barre), (x_max, y_barre), (0, 0, 255), 5) # trimming line
     if octave_lines_active:
         for i in range(10): # 'grid' lines
-            cv2.line(display1, (octave_width*i+octave_offset, 0), (octave_width*i+octave_offset, int(display1.shape[0]/ration_reduction)), (255, 255, 255), 1)
-            cv2.line(display1, (int(octave_width*(i+3/7)+octave_offset), 0), (int(octave_width*(i+3/7)+octave_offset), int(display1.shape[0]/ration_reduction)), (255, 255, 255), 1) 
+            cv2.line(display1, (octave_width*i+octave_offset, 0), (octave_width*i+octave_offset, int(display1.shape[0])), (255, 255, 255), 1)
+            cv2.line(display1, (int(octave_width*(i+3/7)+octave_offset), 0), (int(octave_width*(i+3/7)+octave_offset), int(display1.shape[0])), (255, 255, 255), 1) 
     display1 = cv2.resize(display1, (int(display1.shape[1]/ration_reduction), int(display1.shape[0]/ration_reduction)))
     display2 = copy.deepcopy(frame2)
     display2 = cv2.resize(display2, (int(display2.shape[1]/ration_reduction), int(display2.shape[0]/ration_reduction)))
